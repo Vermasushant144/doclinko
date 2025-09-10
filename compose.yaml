@@ -1,0 +1,31 @@
+# docker-compose.yml
+version: '3.7'
+
+services:
+  db:
+    image: mongo
+    volumes:
+      - dbdata:/data/db
+    ports:
+      - "27017:27017"
+  backend:
+    build: ./server
+    ports:
+      - "5000:5000"
+    depends_on:
+      - db
+    environment:
+      - MONGO_URI=mongodb://db:27017/medconnect
+    volumes:
+      - ./server:/app
+  frontend:
+    build: ./client
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    volumes:
+      - ./client:/app
+
+volumes:
+  dbdata:
